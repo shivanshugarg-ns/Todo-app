@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo</title>
+    <link rel="stylesheet" href="/ui/styles.css" />
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true"></div>
+
+    <main class="container">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo">T</div>
+          <div>
+            <h1>Todos</h1>
+            <div class="sub">
+              <a href="/docs" target="_blank" rel="noreferrer">Swagger</a>
+              <span class="dot">·</span>
+              <a href="/redoc" target="_blank" rel="noreferrer">ReDoc</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats" aria-label="Todo stats">
+          <div class="stat">
+            <div class="k">Total</div>
+            <div id="stat-total" class="v">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Pending</div>
+            <div id="stat-pending" class="v">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Done</div>
+            <div id="stat-done" class="v">0</div>
+          </div>
+        </div>
+      </header>
+
+      <section class="grid">
+        <aside class="panel">
+          <div class="panel-head">
+            <h2>Create</h2>
+            <button id="refresh" type="button" class="ghost">Refresh</button>
+          </div>
+
+          <form id="create-form" class="form">
+            <label>
+              Title
+              <input id="title" type="text" maxlength="100" placeholder="e.g. Buy milk" required />
+            </label>
+            <label>
+              Description
+              <textarea id="description" maxlength="500" placeholder="Optional..." spellcheck="false"></textarea>
+            </label>
+            <label class="row">
+              <input id="completed" type="checkbox" />
+              Completed
+            </label>
+            <div class="actions">
+              <button type="submit" class="primary">Add Todo</button>
+              <button id="clear-form" type="button" class="secondary">Clear</button>
+            </div>
+            <p id="form-error" class="error" aria-live="polite"></p>
+          </form>
+
+          <div class="panel-foot">
+            <button id="clear-completed" type="button" class="danger">Clear Completed</button>
+          </div>
+        </aside>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Your Todos</h2>
+            <div class="tools">
+              <input id="search" class="search" type="search" placeholder="Search..." />
+              <select id="sort" class="select" aria-label="Sort">
+                <option value="updated_desc">Updated (newest)</option>
+                <option value="updated_asc">Updated (oldest)</option>
+                <option value="created_desc">Created (newest)</option>
+                <option value="created_asc">Created (oldest)</option>
+                <option value="title_asc">Title (A→Z)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filters" role="tablist" aria-label="Filters">
+            <button id="filter-all" type="button" class="chip active" data-filter="all">All</button>
+            <button id="filter-pending" type="button" class="chip" data-filter="pending">Pending</button>
+            <button id="filter-done" type="button" class="chip" data-filter="done">Completed</button>
+          </div>
+
+          <div id="loading" class="loading" hidden>
+            <div class="spinner" aria-hidden="true"></div>
+            <div>Loading...</div>
+          </div>
+
+          <div id="empty" class="empty" hidden>
+            <div class="empty-title">No todos yet</div>
+            <div class="empty-sub">Create your first todo from the left panel.</div>
+          </div>
+
+          <div id="todos" class="todos"></div>
+        </section>
+      </section>
+    </main>
+
+    <div id="toasts" class="toasts" aria-live="polite" aria-relevant="additions"></div>
+
+    <dialog id="edit-dialog" class="dialog">
+      <form id="edit-form" method="dialog" class="dialog-card">
+        <div class="dialog-head">
+          <h3>Edit Todo</h3>
+          <button id="edit-close" type="button" class="ghost" aria-label="Close">✕</button>
+        </div>
+        <input id="edit-id" type="hidden" />
+        <label>
+          Title
+          <input id="edit-title" type="text" maxlength="100" required />
+        </label>
+        <label>
+          Description
+          <textarea id="edit-description" maxlength="500" spellcheck="false"></textarea>
+        </label>
+        <label class="row">
+          <input id="edit-completed" type="checkbox" />
+          Completed
+        </label>
+        <p id="edit-error" class="error" aria-live="polite"></p>
+        <div class="actions">
+          <button id="edit-save" type="submit" class="primary">Save</button>
+          <button id="edit-cancel" type="button" class="secondary">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/ui/app.js"></script>
+  </body>
+</html>
