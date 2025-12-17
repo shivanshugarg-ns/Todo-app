@@ -1,3 +1,71 @@
+const TOKEN_KEY = "todo_jwt";
+
+function getToken() {
+  try {
+    return window.localStorage.getItem(TOKEN_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function setToken(token) {
+  try {
+    window.localStorage.setItem(TOKEN_KEY, token);
+  } catch {
+    // ignore
+  }
+}
+
+function clearToken() {
+  try {
+    window.localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+function ensureLoggedIn() {
+  if (getToken()) return true;
+  toast("Login required", "Please login first", "bad");
+  return false;
+}
+
+function setTodoControlsEnabled(enabled) {
+  const title = document.getElementById("title");
+  const description = document.getElementById("description");
+  const completed = document.getElementById("completed");
+  const addBtn = document.querySelector("#create-form button[type='submit']");
+  const clearCompletedBtn = document.getElementById("clear-completed");
+
+  if (title) title.disabled = !enabled;
+  if (description) description.disabled = !enabled;
+  if (completed) completed.disabled = !enabled;
+  if (addBtn) addBtn.disabled = !enabled;
+  if (clearCompletedBtn) clearCompletedBtn.disabled = !enabled;
+}
+
+function setViewAuthed(authed) {
+  const authView = document.getElementById("auth-view");
+  const appView = document.getElementById("app-view");
+
+  if (authView) authView.hidden = Boolean(authed);
+  if (appView) appView.hidden = !Boolean(authed);
+}
+
+function setAuthPage(page) {
+  const signin = document.getElementById("auth-signin");
+  const register = document.getElementById("auth-register");
+  const tabSignin = document.getElementById("auth-tab-signin");
+  const tabRegister = document.getElementById("auth-tab-register");
+
+  const isSignin = page !== "register";
+  if (signin) signin.hidden = !isSignin;
+  if (register) register.hidden = isSignin;
+
+  if (tabSignin) tabSignin.classList.toggle("active", isSignin);
+  if (tabRegister) tabRegister.classList.toggle("active", !isSignin);
+}
+
 async function apiFetch(path, options = {}) {
   const hasExternalSignal = Boolean(options.signal);
   const controller = hasExternalSignal ? null : new AbortController();
@@ -9,10 +77,18 @@ async function apiFetch(path, options = {}) {
       }, timeoutMs);
 
   try {
+    const token = getToken();
+    const baseHeaders = {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    };
+    if (token && !baseHeaders.Authorization) {
+      baseHeaders.Authorization = `Bearer ${token}`;
+    }
+
     const res = await fetch(path, {
       headers: {
-        "Content-Type": "application/json",
-        ...(options.headers || {}),
+        ...baseHeaders,
       },
       ...options,
       signal: options.signal || controller.signal,
@@ -208,6 +284,7 @@ function renderTodos() {
       {
         class: "ghost",
         onclick: async () => {
+          if (!ensureLoggedIn()) return;
           try {
             await apiFetch(`/todos/${t.id}`, {
               method: "PUT",
@@ -228,6 +305,7 @@ function renderTodos() {
       {
         class: "danger",
         onclick: async () => {
+          if (!ensureLoggedIn()) return;
           const ok = window.confirm("Delete this todo?");
           if (!ok) return;
           try {
@@ -269,6 +347,12 @@ function renderTodos() {
 async function refreshTodos(showToast = true) {
   setLoading(true);
   try {
+    if (!getToken()) {
+      todosCache = [];
+      renderTodos();
+      if (showToast) toast("Login required", "Please login to view your todos", "bad");
+      return;
+    }
     const todos = await apiFetch("/todos/");
     todosCache = Array.isArray(todos) ? todos : [];
     renderTodos();
@@ -280,6 +364,140 @@ async function refreshTodos(showToast = true) {
   } finally {
     setLoading(false);
     renderTodos();
+  }
+}
+
+function setAuthStatus(text, loggedIn) {
+  const statusEl = document.getElementById("auth-status");
+  const logoutBtn = document.getElementById("logout");
+  if (statusEl) statusEl.textContent = text;
+  if (logoutBtn) logoutBtn.hidden = !loggedIn;
+  setTodoControlsEnabled(Boolean(loggedIn));
+  setViewAuthed(Boolean(loggedIn));
+}
+
+async function refreshMe() {
+  if (!getToken()) {
+    setAuthStatus("Not logged in", false);
+    return;
+  }
+
+  try {
+    const me = await apiFetch("/auth/me");
+    setAuthStatus(`Logged in as ${me.username}${me.is_admin ? " (admin)" : ""}`, true);
+  } catch (e) {
+    clearToken();
+    setAuthStatus("Not logged in", false);
+    todosCache = [];
+    renderTodos();
+  }
+}
+
+function wireAuth() {
+  const loginForm = document.getElementById("login-form");
+  const loginUser = document.getElementById("login-username");
+  const loginPass = document.getElementById("login-password");
+  const loginErr = document.getElementById("login-error");
+
+  const logoutBtn = document.getElementById("logout");
+
+  const registerForm = document.getElementById("register-form");
+  const regUser = document.getElementById("reg-username");
+  const regEmail = document.getElementById("reg-email");
+  const regPass = document.getElementById("reg-password");
+  const regErr = document.getElementById("register-error");
+
+  const verifyBlock = document.getElementById("verify-block");
+  const verifyToken = document.getElementById("verify-token");
+  const verifyBtn = document.getElementById("verify-btn");
+
+  const tabSignin = document.getElementById("auth-tab-signin");
+  const tabRegister = document.getElementById("auth-tab-register");
+  const linkRegister = document.getElementById("auth-link-register");
+  const linkSignin = document.getElementById("auth-link-signin");
+
+  if (tabSignin) tabSignin.addEventListener("click", () => setAuthPage("signin"));
+  if (tabRegister) tabRegister.addEventListener("click", () => setAuthPage("register"));
+  if (linkRegister) linkRegister.addEventListener("click", () => setAuthPage("register"));
+  if (linkSignin) linkSignin.addEventListener("click", () => setAuthPage("signin"));
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async () => {
+      clearToken();
+      setAuthStatus("Not logged in", false);
+      setAuthPage("signin");
+      todosCache = [];
+      renderTodos();
+      toast("Logged out", "Session cleared", "good");
+    });
+  }
+
+  if (loginForm) {
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (loginErr) loginErr.textContent = "";
+
+      try {
+        const data = await apiFetch("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            username_or_email: (loginUser?.value || "").trim(),
+            password: loginPass?.value || "",
+          }),
+        });
+
+        setToken(data.access_token);
+        await refreshMe();
+        toast("Welcome", "Logged in", "good");
+        await refreshTodos(false);
+      } catch (err) {
+        if (loginErr) loginErr.textContent = err.message;
+        toast("Login failed", err.message, "bad");
+      }
+    });
+  }
+
+  if (registerForm) {
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (regErr) regErr.textContent = "";
+
+      try {
+        const data = await apiFetch("/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            username: (regUser?.value || "").trim(),
+            email: (regEmail?.value || "").trim(),
+            password: regPass?.value || "",
+          }),
+        });
+
+        if (verifyToken) verifyToken.value = data.verification_token;
+        toast("Registered", "Copy the token below and click Verify Email (mock verification — no real email is sent)", "good");
+      } catch (err) {
+        if (regErr) regErr.textContent = err.message;
+        toast("Register failed", err.message, "bad");
+      }
+    });
+  }
+
+  if (verifyBtn) {
+    verifyBtn.addEventListener("click", async () => {
+      const token = (verifyToken?.value || "").trim();
+      if (!token) {
+        toast("Missing", "Paste a verification token", "bad");
+        return;
+      }
+
+      try {
+        await apiFetch(`/auth/verify?token=${encodeURIComponent(token)}`);
+        toast("Verified", "Email verified. You can login now.", "good");
+        setAuthPage("signin");
+        if (loginUser) loginUser.focus();
+      } catch (err) {
+        toast("Verify failed", err.message, "bad");
+      }
+    });
   }
 }
 
@@ -295,6 +513,8 @@ function wireForm() {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     err.textContent = "";
+
+    if (!ensureLoggedIn()) return;
 
     try {
       await apiFetch("/todos/", {
@@ -329,6 +549,7 @@ function wireForm() {
 
   if (clearCompletedBtn) {
     clearCompletedBtn.addEventListener("click", async () => {
+      if (!ensureLoggedIn()) return;
       const completedTodos = todosCache.filter((t) => t.completed);
       if (completedTodos.length === 0) {
         toast("Nothing to clear", "No completed todos", "good");
@@ -352,6 +573,10 @@ function wireForm() {
 
   document.getElementById("refresh").addEventListener("click", async () => {
     err.textContent = "";
+    if (!getToken()) {
+      toast("Login required", "Please login to refresh your todos", "bad");
+      return;
+    }
     await refreshTodos(true);
   });
 }
@@ -406,6 +631,8 @@ function wireEditDialog() {
     e.preventDefault();
     errEl.textContent = "";
 
+    if (!ensureLoggedIn()) return;
+
     try {
       await apiFetch(`/todos/${idEl.value}`, {
         method: "PUT",
@@ -427,9 +654,17 @@ function wireEditDialog() {
 }
 
 (async function init() {
+  wireAuth();
   wireForm();
   wireControls();
   wireEditDialog();
   setActiveFilterChip(state.filter);
-  await refreshTodos(false);
+  setAuthPage("signin");
+  await refreshMe();
+  if (getToken()) {
+    await refreshTodos(false);
+  } else {
+    setLoading(false);
+    renderTodos();
+  }
 })();

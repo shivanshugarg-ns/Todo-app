@@ -57,12 +57,93 @@ a:hover {
   padding: 26px 16px 70px;
 }
 
+.auth-view {
+  min-height: calc(100vh - 96px);
+  display: grid;
+  place-items: center;
+}
+
+.auth-card {
+  width: min(980px, 100%);
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+  padding: 16px;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.auth-page {
+  display: block;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.auth-brand h1 {
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: 0.2px;
+}
+
+.auth-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 880px) {
+  .auth-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.auth-pane {
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 16px;
+  padding: 14px;
+  background: rgba(0, 0, 0, 0.10);
+}
+
+.auth-title {
+  font-weight: 900;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.auth-subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 14px;
+}
+
+.top-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.app-view {
+  display: block;
 }
 
 .brand {
@@ -179,6 +260,7 @@ label {
 
 input[type="text"],
 input[type="search"],
+input[type="password"],
 textarea {
   width: 100%;
   background: rgba(0, 0, 0, 0.18);
@@ -192,6 +274,7 @@ textarea {
 
 input[type="text"]:focus,
 input[type="search"]:focus,
+input[type="password"]:focus,
 textarea:focus,
 .select:focus {
   border-color: rgba(122, 162, 255, 0.55);
@@ -253,6 +336,70 @@ button.ghost:hover {
 button.danger {
   background: rgba(255, 90, 106, 0.16);
   border-color: rgba(255, 90, 106, 0.25);
+}
+
+.auth {
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.14));
+  margin-bottom: 12px;
+}
+
+.auth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.auth-status {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.auth .form {
+  gap: 8px;
+}
+
+.auth .actions {
+  justify-content: flex-start;
+}
+
+.auth input[type="text"],
+.auth input[type="password"] {
+  padding: 9px 10px;
+  border-radius: 12px;
+}
+
+.register summary.ghost {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  list-style: none;
+}
+
+.register summary.ghost:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.10);
+  color: var(--text);
+}
+
+button:disabled,
+input:disabled,
+textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.register summary.ghost::-webkit-details-marker {
+  display: none;
+}
+
+.verify {
+  margin-top: 10px;
 }
 
 .error {

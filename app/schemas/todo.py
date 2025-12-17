@@ -21,6 +21,7 @@ class TodoUpdate(BaseModel):
 
 class Todo(TodoBase):
     id: str
+    owner_id: str
     created_at: float
     updated_at: float
 
@@ -28,6 +29,7 @@ class Todo(TodoBase):
         json_schema_extra={
             "example": {
                 "id": "123e4567-e89b-12d3-a456-426614174000",
+                "owner_id": "f2a3b7b0-3d8c-4a68-9a0a-4b3d8e9c2d11",
                 "title": "Buy groceries",
                 "description": "Milk, eggs, bread",
                 "completed": False,

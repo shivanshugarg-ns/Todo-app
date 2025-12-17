@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.router import api_router
 from app.middleware.logging import add_logging_middleware
+from app.middleware.rate_limit import add_rate_limit_middleware
 from app.storage.todos import todos_db
 
 logging.basicConfig(
@@ -33,6 +34,7 @@ app.add_middleware(
 )
 
 add_logging_middleware(app)
+add_rate_limit_middleware(app)
 
 app.include_router(api_router)
 

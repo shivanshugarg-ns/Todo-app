@@ -10,99 +10,183 @@
     <div class="bg" aria-hidden="true"></div>
 
     <main class="container">
-      <header class="topbar">
-        <div class="brand">
-          <div class="logo">T</div>
-          <div>
-            <h1>Todos</h1>
-            <div class="sub">
-              <a href="/docs" target="_blank" rel="noreferrer">Swagger</a>
-              <span class="dot">·</span>
-              <a href="/redoc" target="_blank" rel="noreferrer">ReDoc</a>
+      <section id="auth-view" class="auth-view" aria-label="Authentication">
+        <div class="auth-card">
+          <div class="auth-brand">
+            <div class="logo">T</div>
+            <div>
+              <h1>Todo App</h1>
+              <div class="sub">
+                <a href="/docs" target="_blank" rel="noreferrer">Swagger</a>
+                <span class="dot">·</span>
+                <a href="/redoc" target="_blank" rel="noreferrer">ReDoc</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="auth-tabs" role="tablist" aria-label="Authentication pages">
+            <button id="auth-tab-signin" type="button" class="chip active" aria-controls="auth-signin">Sign In</button>
+            <button id="auth-tab-register" type="button" class="chip" aria-controls="auth-register">Register</button>
+          </div>
+
+          <div id="auth-signin" class="auth-page" role="tabpanel">
+            <div class="auth-pane">
+              <div class="auth-title">Welcome back</div>
+              <div class="auth-subtitle">Login to access your todos</div>
+              <form id="login-form" class="form">
+                <label>
+                  Username / Email
+                  <input id="login-username" type="text" maxlength="200" placeholder="e.g. john or john@mail.com" />
+                </label>
+                <label>
+                  Password
+                  <input id="login-password" type="password" maxlength="200" placeholder="••••••••" />
+                </label>
+                <div class="actions">
+                  <button id="login-btn" type="submit" class="primary">Login</button>
+                  <button id="auth-link-register" type="button" class="ghost">Create account</button>
+                </div>
+                <p id="login-error" class="error" aria-live="polite"></p>
+              </form>
+            </div>
+          </div>
+
+          <div id="auth-register" class="auth-page" role="tabpanel" hidden>
+            <div class="auth-pane">
+              <div class="auth-title">Create account</div>
+              <div class="auth-subtitle">Verification is mock: no email is sent. You’ll use the token shown below.</div>
+              <form id="register-form" class="form">
+                <label>
+                  Username
+                  <input id="reg-username" type="text" maxlength="50" placeholder="e.g. john" />
+                </label>
+                <label>
+                  Email
+                  <input id="reg-email" type="text" maxlength="254" placeholder="e.g. john@mail.com" />
+                </label>
+                <label>
+                  Password
+                  <input id="reg-password" type="password" maxlength="200" placeholder="min 8 chars" />
+                </label>
+                <div class="actions">
+                  <button id="register-btn" type="submit" class="secondary">Register</button>
+                  <button id="auth-link-signin" type="button" class="ghost">Back to login</button>
+                </div>
+                <p id="register-error" class="error" aria-live="polite"></p>
+
+                <div class="verify" id="verify-block">
+                  <div class="auth-subtitle">After registering, click Verify Email. Login will fail until verified.</div>
+                  <label>
+                    Verification Token
+                    <input id="verify-token" type="text" maxlength="200" placeholder="token from register" />
+                  </label>
+                  <div class="actions">
+                    <button id="verify-btn" type="button" class="primary">Verify Email</button>
+                  </div>
+                </div>
+              </form>
             </div>
           </div>
         </div>
+      </section>
 
-        <div class="stats" aria-label="Todo stats">
-          <div class="stat">
-            <div class="k">Total</div>
-            <div id="stat-total" class="v">0</div>
+      <section id="app-view" class="app-view" aria-label="Todo app" hidden>
+        <header class="topbar">
+          <div class="brand">
+            <div class="logo">T</div>
+            <div>
+              <h1>Todos</h1>
+              <div class="sub">
+                <span id="auth-status">Not logged in</span>
+              </div>
+            </div>
           </div>
-          <div class="stat">
-            <div class="k">Pending</div>
-            <div id="stat-pending" class="v">0</div>
-          </div>
-          <div class="stat">
-            <div class="k">Done</div>
-            <div id="stat-done" class="v">0</div>
-          </div>
-        </div>
-      </header>
 
-      <section class="grid">
-        <aside class="panel">
-          <div class="panel-head">
-            <h2>Create</h2>
+          <div class="stats" aria-label="Todo stats">
+            <div class="stat">
+              <div class="k">Total</div>
+              <div id="stat-total" class="v">0</div>
+            </div>
+            <div class="stat">
+              <div class="k">Pending</div>
+              <div id="stat-pending" class="v">0</div>
+            </div>
+            <div class="stat">
+              <div class="k">Done</div>
+              <div id="stat-done" class="v">0</div>
+            </div>
+          </div>
+
+          <div class="top-actions">
             <button id="refresh" type="button" class="ghost">Refresh</button>
+            <button id="logout" type="button" class="ghost" hidden>Logout</button>
           </div>
+        </header>
 
-          <form id="create-form" class="form">
-            <label>
-              Title
-              <input id="title" type="text" maxlength="100" placeholder="e.g. Buy milk" required />
-            </label>
-            <label>
-              Description
-              <textarea id="description" maxlength="500" placeholder="Optional..." spellcheck="false"></textarea>
-            </label>
-            <label class="row">
-              <input id="completed" type="checkbox" />
-              Completed
-            </label>
-            <div class="actions">
-              <button type="submit" class="primary">Add Todo</button>
-              <button id="clear-form" type="button" class="secondary">Clear</button>
+        <section class="grid">
+          <aside class="panel">
+            <div class="panel-head">
+              <h2>Create</h2>
             </div>
-            <p id="form-error" class="error" aria-live="polite"></p>
-          </form>
 
-          <div class="panel-foot">
-            <button id="clear-completed" type="button" class="danger">Clear Completed</button>
-          </div>
-        </aside>
+            <form id="create-form" class="form">
+              <label>
+                Title
+                <input id="title" type="text" maxlength="100" placeholder="e.g. Buy milk" required />
+              </label>
+              <label>
+                Description
+                <textarea id="description" maxlength="500" placeholder="Optional..." spellcheck="false"></textarea>
+              </label>
+              <label class="row">
+                <input id="completed" type="checkbox" />
+                Completed
+              </label>
+              <div class="actions">
+                <button type="submit" class="primary">Add Todo</button>
+                <button id="clear-form" type="button" class="secondary">Clear</button>
+              </div>
+              <p id="form-error" class="error" aria-live="polite"></p>
+            </form>
 
-        <section class="panel">
-          <div class="panel-head">
-            <h2>Your Todos</h2>
-            <div class="tools">
-              <input id="search" class="search" type="search" placeholder="Search..." />
-              <select id="sort" class="select" aria-label="Sort">
-                <option value="updated_desc">Updated (newest)</option>
-                <option value="updated_asc">Updated (oldest)</option>
-                <option value="created_desc">Created (newest)</option>
-                <option value="created_asc">Created (oldest)</option>
-                <option value="title_asc">Title (A→Z)</option>
-              </select>
+            <div class="panel-foot">
+              <button id="clear-completed" type="button" class="danger">Clear Completed</button>
             </div>
-          </div>
+          </aside>
 
-          <div class="filters" role="tablist" aria-label="Filters">
-            <button id="filter-all" type="button" class="chip active" data-filter="all">All</button>
-            <button id="filter-pending" type="button" class="chip" data-filter="pending">Pending</button>
-            <button id="filter-done" type="button" class="chip" data-filter="done">Completed</button>
-          </div>
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Your Todos</h2>
+              <div class="tools">
+                <input id="search" class="search" type="search" placeholder="Search..." />
+                <select id="sort" class="select" aria-label="Sort">
+                  <option value="updated_desc">Updated (newest)</option>
+                  <option value="updated_asc">Updated (oldest)</option>
+                  <option value="created_desc">Created (newest)</option>
+                  <option value="created_asc">Created (oldest)</option>
+                  <option value="title_asc">Title (A→Z)</option>
+                </select>
+              </div>
+            </div>
 
-          <div id="loading" class="loading" hidden>
-            <div class="spinner" aria-hidden="true"></div>
-            <div>Loading...</div>
-          </div>
+            <div class="filters" role="tablist" aria-label="Filters">
+              <button id="filter-all" type="button" class="chip active" data-filter="all">All</button>
+              <button id="filter-pending" type="button" class="chip" data-filter="pending">Pending</button>
+              <button id="filter-done" type="button" class="chip" data-filter="done">Completed</button>
+            </div>
 
-          <div id="empty" class="empty" hidden>
-            <div class="empty-title">No todos yet</div>
-            <div class="empty-sub">Create your first todo from the left panel.</div>
-          </div>
+            <div id="loading" class="loading" hidden>
+              <div class="spinner" aria-hidden="true"></div>
+              <div>Loading...</div>
+            </div>
 
-          <div id="todos" class="todos"></div>
+            <div id="empty" class="empty" hidden>
+              <div class="empty-title">No todos yet</div>
+              <div class="empty-sub">Create your first todo from the left panel.</div>
+            </div>
+
+            <div id="todos" class="todos"></div>
+          </section>
         </section>
       </section>
     </main>
